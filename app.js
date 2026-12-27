@@ -118,14 +118,15 @@ function evaluateDay(dayObj) {
   else sGrad = 0;
   sGrad = Math.round(Math.max(0, Math.min(20, sGrad)));
 
-  // 4. MINIMO BARICO REALE A SUD & VENTO NE/ENE (max 15 pt)
+  // 4. MINIMO BARICO REALE A SUD & VENTO N/NE/ENE (max 15 pt)
   // Conta solo se esiste una VERA depressione (minHpa <= 1014 oppure scarto max-min >= 8 hPa)
   let sSynoptic = 0;
   if (hasRealLow) {
     if (["Sicilia", "Tirreno_S", "Ionio_S"].includes(minLoc)) sSynoptic += 9;
-    else if (["Ionio_N", "Tirreno_N"].includes(minLoc)) sSynoptic += 4;
+    else if (minLoc === "Ionio_N") sSynoptic += 7; // es. depressione ionica del 10 feb 2013
+    else if (minLoc === "Tirreno_N") sSynoptic += 4;
   }
-  const goodWind = wdir100 != null && wspd100 >= 10 && ((wdir100 >= 10 && wdir100 <= 95) || wdir100 >= 340);
+  const goodWind = wdir100 != null && wspd100 >= 10 && (wdir100 <= 95 || wdir100 >= 340);
   if (goodWind) sSynoptic += 6;
   sSynoptic = Math.round(Math.max(0, Math.min(15, sSynoptic)));
 
@@ -182,7 +183,7 @@ function evaluateDay(dayObj) {
         detail: `${gradBalTir >= 0 ? "+" : ""}${gradBalTir.toFixed(1)} hPa (ideale +8 / +12 hPa; ≤ +3 hPa = piatto)`
       },
       {
-        name: "Minimo Reale a Sud & Vento NE/ENE",
+        name: "Minimo Reale a Sud & Vento N/NE/ENE",
         score: sSynoptic,
         max: 15,
         detail: hasRealLow
@@ -502,8 +503,8 @@ async function loadForecast() {
           if (t > d0Tmax) d0Tmax = t;
         }
         if (p >= 0.1 || s > 0) {
-          // Tra le ore con precipitazioni, privilegia neve + precipitazione con T più bassa
-          const pScore = s * 15 + p - Math.max(0, (t ?? 5)) * 0.15;
+          // Tra le ore con precipitazioni, privilegia neve + precipitazione nelle ore più fredde (es. ingresso fronte freddo)
+          const pScore = s * 15 + p - Math.max(0, (t ?? 5)) * 0.4;
           if (pScore > bestPScore) {
             bestPScore = pScore;
             peakH = h;
