@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spezzano Albanese — Snow Analog Tracker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-icon">❄️</span>
+        <div>
+          <h1>Spezzano Albanese — Snow Tracker</h1>
+          <p class="subtitle">Analisi sinottica &amp; analoghi storici (39.67°N, 16.31°E · ~320 m)</p>
+        </div>
+      </div>
+      <div class="controls">
+        <label class="model-select-wrap">
+          <span>Modello:</span>
+          <select id="modelSelect">
+            <option value="best_match" selected>Best Match (ECMWF/ICON)</option>
+            <option value="ecmwf_ifs025">ECMWF IFS 0.25°</option>
+            <option value="gfs_seamless">GFS Seamless</option>
+            <option value="icon_seamless">ICON Seamless</option>
+          </select>
+        </label>
+        <button id="refreshBtn" class="btn-primary">Aggiorna</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Verdict -->
+    <section id="heroVerdict" class="hero-card">
+      <div class="hero-left">
+        <span class="eyebrow">MONITORAGGIO PROSSIMI 7 GIORNI</span>
+        <h2 id="verdictTitle">Caricamento previsioni sinottiche…</h2>
+        <p id="verdictSubtitle" class="muted">Interrogazione griglia barica a 9 punti (Tirreno, Sicilia, Ionio, Adriatico, Balcani, Nord Italia)…</p>
+      </div>
+      <div class="hero-right">
+        <div class="peak-score-box">
+          <div class="peak-score-value" id="peakScoreValue">--%</div>
+          <div class="peak-score-label" id="peakScoreDate">Picco previsto</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-Day Timeline -->
+    <section class="section">
+      <div class="section-header">
+        <h3>Compatibilità Neve — Prossimi 7 Giorni</h3>
+        <span class="muted small" id="lastUpdated"></span>
+      </div>
+      <div id="timelineGrid" class="timeline-grid"></div>
+    </section>
+
+    <!-- Selected Day Deep Dive -->
+    <section id="detailSection" class="detail-grid hidden">
+      <!-- Left: 5 Ingredients + Diagnosis -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">ANALISI GIORNO SELEZIONATO</span>
+            <h3 id="detailDateTitle">--</h3>
+          </div>
+          <div class="score-pill" id="detailScorePill">--%</div>
+        </div>
+
+        <div class="metrics-row" id="detailKeyMetrics"></div>
+
+        <h4 class="sub-heading">I 5 Ingredienti della Neve a Spezzano</h4>
+        <div id="ingredientsList" class="ingredients-list"></div>
+
+        <div class="diagnosis-box" id="diagnosisBox"></div>
+      </div>
+
+      <!-- Right: Synoptic Map + Closest Analog -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">GRIGLIA BARICA (9 PUNTI)</span>
+            <h3>Configurazione Sinottica al Picco</h3>
+          </div>
+          <span class="muted small" id="detailPeakHour">--</span>
+        </div>
+
+        <div class="synoptic-map-wrap">
+          <div id="synopticMap" class="synoptic-map" aria-label="Mappa barica reale del Mediterraneo Centrale"></div>
+          <div id="mapGradientBar" class="map-gradient-bar"></div>
+        </div>
+
+        <div class="analog-card" id="closestAnalogCard"></div>
+      </div>
+    </section>
+
+    <!-- Historical Archive -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h3>Archivio Sinottico Storico (2007–2023)</h3>
+          <p class="muted small">Confronto tra le nevicate con accumulo, le fioccate confermate e gli eventi freddi mancati</p>
+        </div>
+        <div class="filter-tabs" id="archiveFilters">
+          <button class="tab active" data-filter="all">Tutti</button>
+          <button class="tab" data-filter="accumulo">Accumuli</button>
+          <button class="tab" data-filter="fioccata">Fioccate</button>
+          <button class="tab" data-filter="mancato">Mancati</button>
+        </div>
+      </div>
+
+      <div class="table-wrap card">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Evento</th>
+              <th>Tipo</th>
+              <th>Media / Min 72h</th>
+              <th>T / Td picco</th>
+              <th>Minimo barico</th>
+              <th>Balcani–Tirreno</th>
+              <th>Vento 100m</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Methodology -->
+    <section class="section">
+      <div class="card methodology-card">
+        <h3>Come funziona l'algoritmo di compatibilità</h3>
+        <div class="method-grid">
+          <div>
+            <h4>1. Fisica Reale &amp; Quota 850 hPa (30 pt)</h4>
+            <p>Parte sempre dalle previsioni fisiche reali: senza precipitazioni (&lt; 0.3 mm) o con aria calda in quota (T850 &gt; 0°C, zero termico alto) la probabilità è 0%. Per accumulare a 320 m serve T850 ≤ -3°/-4°C e T al suolo ≤ 0.5°C senza aria secca da effetto Pollino.</p>
+          </div>
+          <div>
+            <h4>2. Cuscinetto Freddo Reale 72h (20 pt)</h4>
+            <p>Misurato sulla <strong>temperatura media</strong> e <strong>massima diurna</strong> delle 72 ore precedenti (più T850 media), non su una singola gelata notturna da inversione in giornate di sole a 13°C. Unica eccezione: cicloni profondi (&lt; 998 hPa) con aria gelida in quota.</p>
+          </div>
+          <div>
+            <h4>3. Gradiente Balcani–Tirreno (20 pt)</h4>
+            <p>Differenza di pressione tra Balcani e Basso Tirreno. In tutti gli accumuli storici è tra +8.8 e +11.9 hPa (blocco freddo ad Est + depressione a Sud-Ovest). Sotto i +3 hPa il campo è piatto (0 pt).</p>
+          </div>
+          <div>
+            <h4>4. Minimo Barico Reale a Sud &amp; Vento NE/ENE (15 pt) + Precipitazioni (15 pt)</h4>
+            <p>Un minimo a Sud (Sicilia, Basso Tirreno o Ionio) conta solo se è una vera depressione (≤ 1014 hPa o scarto barico ≥ 8 hPa), abbinata a vento da NNE/NE/ENE ≥ 10 km/h e precipitazioni reali in fase.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Dati in tempo reale via <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo Forecast API</a> · Rianalisi storica ERA5 (2007–2026) · Calibrato su Spezzano Albanese (CS).
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
