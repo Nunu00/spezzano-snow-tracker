@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#1e3a6d"/>
+      <stop offset="55%" stop-color="#0f1b33"/>
+      <stop offset="100%" stop-color="#070d1a"/>
+    </radialGradient>
+    <linearGradient id="flake" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="mtn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a5f"/>
+      <stop offset="100%" stop-color="#0b1324"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Montagna stilizzata (Pollino) sul fondo -->
+  <path d="M0,415 L145,305 L235,365 L350,275 L512,395 L512,512 L0,512 Z" fill="url(#mtn)" opacity="0.85"/>
+  <path d="M145,305 L182,330 L164,338 L145,326 L124,340 L108,332 Z" fill="#e0f2fe" opacity="0.7"/>
+  <path d="M350,275 L395,308 L372,316 L350,300 L325,318 L308,308 Z" fill="#e0f2fe" opacity="0.8"/>
+  <!-- Fiocco di neve cristallino centrale -->
+  <g transform="translate(256,210)" stroke="url(#flake)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- 6 braccia principali -->
+    <line x1="0" y1="-122" x2="0" y2="122"/>
+    <line x1="-105.6" y1="-61" x2="105.6" y2="61"/>
+    <line x1="-105.6" y1="61" x2="105.6" y2="-61"/>
+    <!-- Rami laterali sui 6 vertici -->
+    <g id="arm">
+      <polyline points="-28,-74 0,-96 28,-74"/>
+      <polyline points="-20,-42 0,-58 20,-42"/>
+    </g>
+    <use href="#arm" transform="rotate(60)"/>
+    <use href="#arm" transform="rotate(120)"/>
+    <use href="#arm" transform="rotate(180)"/>
+    <use href="#arm" transform="rotate(240)"/>
+    <use href="#arm" transform="rotate(300)"/>
+    <!-- Esagono centrale -->
+    <polygon points="0,-28 24,-14 24,14 0,28 -24,14 -24,-14" fill="#38bdf8" fill-opacity="0.28" stroke-width="12"/>
+  </g>
+</svg>
