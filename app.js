@@ -278,46 +278,6 @@ function buildDiagnosis(dayObj, evalRes) {
     (cons.length ? `⚠️ Limiti: ${cons.join(", ")}.` : "Tutti gli ingredienti principali sono allineati!");
 }
 
-function renderSynopticSummary(dayObj) {
-  const el = document.getElementById("synopticSummary");
-  if (!el) return;
-
-  const lowText = dayObj.hasRealLow
-    ? `${dayObj.minLoc.replace("_", " ")} (${dayObj.minHpa.toFixed(0)} hPa)`
-    : "Nessuna depressione";
-  const lowSub = dayObj.hasRealLow
-    ? (["Sicilia", "Tirreno_S", "Ionio_S"].includes(dayObj.minLoc) ? "Posizione favorevole a Sud" : "Posizione sfavorevole")
-    : `Campo alto/livellato (${dayObj.minHpa.toFixed(0)}–${dayObj.maxHpa.toFixed(0)} hPa)`;
-
-  const highText = `${dayObj.maxLoc.replace("_", " ")} (${dayObj.maxHpa.toFixed(0)} hPa)`;
-  const gradSign = dayObj.gradBalTir >= 0 ? "+" : "";
-  const gradSub = dayObj.gradBalTir >= 8 ? "Forte spinta da Est (ideale)" : (dayObj.gradBalTir >= 3 ? "Debole" : "Assente / invertito");
-  const pSpez = dayObj.pressures["Spezzano"] != null ? `${dayObj.pressures["Spezzano"].toFixed(0)} hPa` : "-";
-
-  el.innerHTML = `
-    <div class="syn-box">
-      <div class="syn-box-label">Bassa Pressione (L)</div>
-      <div class="syn-box-val">${lowText}</div>
-      <div class="syn-box-sub">${lowSub}</div>
-    </div>
-    <div class="syn-box">
-      <div class="syn-box-label">Alta Pressione (H)</div>
-      <div class="syn-box-val">${highText}</div>
-      <div class="syn-box-sub">Spezzano: ${pSpez}</div>
-    </div>
-    <div class="syn-box">
-      <div class="syn-box-label">Gradiente Balcani–Tirreno</div>
-      <div class="syn-box-val">${gradSign}${dayObj.gradBalTir.toFixed(1)} hPa</div>
-      <div class="syn-box-sub">${gradSub}</div>
-    </div>
-    <div class="syn-box">
-      <div class="syn-box-label">Correnti a 100 m</div>
-      <div class="syn-box-val">${degToCompass(dayObj.wdir100)} (${dayObj.wdir100 ?? "-"}°)</div>
-      <div class="syn-box-sub">${dayObj.wspd100.toFixed(0)} km/h · Ideale: NNE–ENE</div>
-    </div>
-  `;
-}
-
 function selectDay(index) {
   selectedDayIndex = index;
   document.querySelectorAll(".day-card").forEach((el, i) => {
@@ -364,7 +324,6 @@ function selectDay(index) {
   }).join("");
 
   document.getElementById("diagnosisBox").innerHTML = buildDiagnosis(dayObj, evalRes);
-  renderSynopticSummary(dayObj);
 
   const analogEl = document.getElementById("closestAnalogCard");
   if (evalRes.total === 0) {

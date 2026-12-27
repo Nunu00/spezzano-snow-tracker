@@ -57,13 +57,13 @@
     </section>
 
     <!-- Selected Day Deep Dive -->
-    <section id="detailSection" class="detail-grid hidden">
-      <!-- Left: 5 Ingredients + Diagnosis -->
+    <section id="detailSection" class="section hidden">
       <div class="card">
         <div class="card-header">
           <div>
             <span class="eyebrow">ANALISI GIORNO SELEZIONATO</span>
             <h3 id="detailDateTitle">--</h3>
+            <p class="muted small" id="detailPeakHour" style="margin:2px 0 0;">--</p>
           </div>
           <div class="score-pill" id="detailScorePill">--%</div>
         </div>
@@ -73,22 +73,10 @@
         <h4 class="sub-heading">I 5 Ingredienti della Neve a Spezzano</h4>
         <div id="ingredientsList" class="ingredients-list"></div>
 
-        <div class="diagnosis-box" id="diagnosisBox"></div>
-      </div>
-
-      <!-- Right: Synoptic Summary + Closest Analog -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <span class="eyebrow">QUADRO BARICO MEDITERRANEO</span>
-            <h3>Configurazione Sinottica</h3>
-          </div>
-          <span class="muted small" id="detailPeakHour">--</span>
+        <div class="detail-footer-grid">
+          <div class="diagnosis-box" id="diagnosisBox"></div>
+          <div class="analog-card" id="closestAnalogCard"></div>
         </div>
-
-        <div id="synopticSummary" class="synoptic-summary"></div>
-
-        <div class="analog-card" id="closestAnalogCard"></div>
       </div>
     </section>
 

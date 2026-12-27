@@ -259,11 +259,12 @@ select {
 .badge-fio  { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
 .badge-man  { background: rgba(248, 113, 113, 0.2); color: #fecaca; }
 
-.detail-grid {
-  margin-top: 24px;
+.detail-footer-grid {
+  margin-top: 16px;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 18px;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 14px;
+  align-items: stretch;
 }
 
 .hidden { display: none !important; }
@@ -347,45 +348,11 @@ select {
 }
 
 .diagnosis-box {
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: 10px;
+  padding: 14px;
+  border-radius: 12px;
   background: rgba(56, 189, 248, 0.08);
   border: 1px solid rgba(56, 189, 248, 0.25);
   font-size: 0.86rem;
-}
-
-.synoptic-summary {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.syn-box {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px;
-}
-
-.syn-box-label {
-  font-size: 0.72rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.syn-box-val {
-  font-size: 1.02rem;
-  font-weight: 700;
-  margin-top: 3px;
-}
-
-.syn-box-sub {
-  font-size: 0.76rem;
-  color: var(--muted);
-  margin-top: 2px;
 }
 
 .analog-card {
@@ -477,6 +444,6 @@ select {
 .footer a { color: var(--accent); text-decoration: none; }
 
 @media (max-width: 880px) {
-  .detail-grid { grid-template-columns: 1fr; }
+  .detail-footer-grid { grid-template-columns: 1fr; }
   .metrics-row { grid-template-columns: repeat(2, 1fr); }
 }
