@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Spezzano Albanese — Snow Analog Tracker</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -78,20 +76,17 @@
         <div class="diagnosis-box" id="diagnosisBox"></div>
       </div>
 
-      <!-- Right: Synoptic Map + Closest Analog -->
+      <!-- Right: Synoptic Summary + Closest Analog -->
       <div class="card">
         <div class="card-header">
           <div>
-            <span class="eyebrow">GRIGLIA BARICA (9 PUNTI)</span>
-            <h3>Configurazione Sinottica al Picco</h3>
+            <span class="eyebrow">QUADRO BARICO MEDITERRANEO</span>
+            <h3>Configurazione Sinottica</h3>
           </div>
           <span class="muted small" id="detailPeakHour">--</span>
         </div>
 
-        <div class="synoptic-map-wrap">
-          <div id="synopticMap" class="synoptic-map" aria-label="Mappa barica reale del Mediterraneo Centrale"></div>
-          <div id="mapGradientBar" class="map-gradient-bar"></div>
-        </div>
+        <div id="synopticSummary" class="synoptic-summary"></div>
 
         <div class="analog-card" id="closestAnalogCard"></div>
       </div>

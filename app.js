@@ -16,8 +16,6 @@ const POINTS = [
 let historicalAnalogs = [];
 let forecastDays = [];
 let selectedDayIndex = 0;
-let leafletMap = null;
-let leafletLayerGroup = null;
 
 function degToCompass(deg) {
   if (deg == null || isNaN(deg)) return "-";
@@ -280,105 +278,44 @@ function buildDiagnosis(dayObj, evalRes) {
     (cons.length ? `⚠️ Limiti: ${cons.join(", ")}.` : "Tutti gli ingredienti principali sono allineati!");
 }
 
-function renderSynopticMap(dayObj) {
-  const minLoc = dayObj.minLoc;
-  const maxLoc = dayObj.maxLoc;
+function renderSynopticSummary(dayObj) {
+  const el = document.getElementById("synopticSummary");
+  if (!el) return;
 
-  if (!leafletMap && typeof L !== "undefined") {
-    leafletMap = L.map("synopticMap", {
-      center: [40.8, 15.5],
-      zoom: 5,
-      zoomSnap: 0.5,
-      zoomControl: true,
-      attributionControl: false
-    });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 10
-    }).addTo(leafletMap);
-    leafletLayerGroup = L.layerGroup().addTo(leafletMap);
-  }
+  const lowText = dayObj.hasRealLow
+    ? `${dayObj.minLoc.replace("_", " ")} (${dayObj.minHpa.toFixed(0)} hPa)`
+    : "Nessuna depressione";
+  const lowSub = dayObj.hasRealLow
+    ? (["Sicilia", "Tirreno_S", "Ionio_S"].includes(dayObj.minLoc) ? "Posizione favorevole a Sud" : "Posizione sfavorevole")
+    : `Campo alto/livellato (${dayObj.minHpa.toFixed(0)}–${dayObj.maxHpa.toFixed(0)} hPa)`;
 
-  if (leafletMap && leafletLayerGroup) {
-    leafletLayerGroup.clearLayers();
-    setTimeout(() => leafletMap.invalidateSize(), 50);
+  const highText = `${dayObj.maxLoc.replace("_", " ")} (${dayObj.maxHpa.toFixed(0)} hPa)`;
+  const gradSign = dayObj.gradBalTir >= 0 ? "+" : "";
+  const gradSub = dayObj.gradBalTir >= 8 ? "Forte spinta da Est (ideale)" : (dayObj.gradBalTir >= 3 ? "Debole" : "Assente / invertito");
+  const pSpez = dayObj.pressures["Spezzano"] != null ? `${dayObj.pressures["Spezzano"].toFixed(0)} hPa` : "-";
 
-    const ptSpez = POINTS.find(p => p.id === "Spezzano");
-    const ptMin = POINTS.find(p => p.id === minLoc);
-    const ptMax = POINTS.find(p => p.id === maxLoc);
-
-    // Mostra la Bassa Pressione (L) SOLO se esiste una vera depressione attiva
-    if (ptMin && dayObj.hasRealLow) {
-      L.circle([ptMin.lat, ptMin.lon], {
-        radius: 170000,
-        color: "#ef4444",
-        weight: 1.5,
-        fillColor: "#ef4444",
-        fillOpacity: 0.18
-      }).addTo(leafletLayerGroup);
-
-      L.marker([ptMin.lat, ptMin.lon], {
-        interactive: false,
-        icon: L.divIcon({
-          className: "",
-          html: `
-            <div class="pressure-marker">
-              <div class="pm-pill is-min">L · ${dayObj.minHpa.toFixed(0)} hPa</div>
-              <div class="pm-label">Bassa Pressione</div>
-            </div>
-          `
-        })
-      }).addTo(leafletLayerGroup);
-    }
-
-    // Mostra l'Alta Pressione (H) se pressione >= 1016 hPa
-    if (ptMax && dayObj.maxHpa >= 1016 && (maxLoc !== minLoc || !dayObj.hasRealLow)) {
-      L.circle([ptMax.lat, ptMax.lon], {
-        radius: 170000,
-        color: "#3b82f6",
-        weight: 1.5,
-        fillColor: "#3b82f6",
-        fillOpacity: 0.16
-      }).addTo(leafletLayerGroup);
-
-      L.marker([ptMax.lat, ptMax.lon], {
-        interactive: false,
-        icon: L.divIcon({
-          className: "",
-          html: `
-            <div class="pressure-marker">
-              <div class="pm-pill is-max">H · ${dayObj.maxHpa.toFixed(0)} hPa</div>
-              <div class="pm-label">Alta Pressione</div>
-            </div>
-          `
-        })
-      }).addTo(leafletLayerGroup);
-    }
-
-    // Pin Spezzano Albanese con T e T850 reali
-    L.marker([ptSpez.lat, ptSpez.lon], {
-      interactive: false,
-      icon: L.divIcon({
-        className: "",
-        html: `
-          <div class="pressure-marker">
-            <div class="pm-pill is-spez">★ Spezzano (${dayObj.tPeak.toFixed(0)}°C)</div>
-            <div class="pm-label">850 hPa: ${dayObj.t850Peak >= 0 ? "+" : ""}${dayObj.t850Peak.toFixed(1)}°C</div>
-          </div>
-        `
-      })
-    }).addTo(leafletLayerGroup);
-  }
-
-  const gradBar = document.getElementById("mapGradientBar");
-  if (gradBar) {
-    const statusText = dayObj.hasRealLow
-      ? `Minimo attivo: <strong>${minLoc.replace("_", " ")} (${dayObj.minHpa.toFixed(0)} hPa)</strong>`
-      : `Campo barico livellato / Alta pressione (${dayObj.minHpa.toFixed(0)}–${dayObj.maxHpa.toFixed(0)} hPa)`;
-    gradBar.innerHTML = `
-      <span>${statusText}</span>
-      <span>Balcani–Tirreno: <strong>${dayObj.gradBalTir >= 0 ? "+" : ""}${dayObj.gradBalTir.toFixed(1)} hPa</strong></span>
-    `;
-  }
+  el.innerHTML = `
+    <div class="syn-box">
+      <div class="syn-box-label">Bassa Pressione (L)</div>
+      <div class="syn-box-val">${lowText}</div>
+      <div class="syn-box-sub">${lowSub}</div>
+    </div>
+    <div class="syn-box">
+      <div class="syn-box-label">Alta Pressione (H)</div>
+      <div class="syn-box-val">${highText}</div>
+      <div class="syn-box-sub">Spezzano: ${pSpez}</div>
+    </div>
+    <div class="syn-box">
+      <div class="syn-box-label">Gradiente Balcani–Tirreno</div>
+      <div class="syn-box-val">${gradSign}${dayObj.gradBalTir.toFixed(1)} hPa</div>
+      <div class="syn-box-sub">${gradSub}</div>
+    </div>
+    <div class="syn-box">
+      <div class="syn-box-label">Correnti a 100 m</div>
+      <div class="syn-box-val">${degToCompass(dayObj.wdir100)} (${dayObj.wdir100 ?? "-"}°)</div>
+      <div class="syn-box-sub">${dayObj.wspd100.toFixed(0)} km/h · Ideale: NNE–ENE</div>
+    </div>
+  `;
 }
 
 function selectDay(index) {
@@ -427,7 +364,7 @@ function selectDay(index) {
   }).join("");
 
   document.getElementById("diagnosisBox").innerHTML = buildDiagnosis(dayObj, evalRes);
-  renderSynopticMap(dayObj);
+  renderSynopticSummary(dayObj);
 
   const analogEl = document.getElementById("closestAnalogCard");
   if (evalRes.total === 0) {
